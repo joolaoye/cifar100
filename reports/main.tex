@@ -2,28 +2,98 @@
 
 \usepackage[margin=1in]{geometry}
 \usepackage{titlesec}
-\usepackage[hidelinks]{hyperref}
 \usepackage{fancyhdr}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage[skip=7pt plus 1pt,indent=0pt]{parskip}
+\usepackage[labelfont=bf,labelsep=period]{caption}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=blue,urlcolor=blue]{hyperref}
 
-% Page formatting
+% Page formatting follows the course proposal.
 \pagestyle{fancy}
 \fancyhf{}
 \fancyfoot[R]{\footnotesize\bfseries Page \thepage}
 \renewcommand{\headrulewidth}{0pt}
 \renewcommand{\footrulewidth}{0pt}
 
-% Paragraph formatting
-\setlength{\parindent}{1em}
-\setlength{\parskip}{0pt}
-
-% Section formatting
 \titleformat{\section}
   {\normalfont\normalsize\bfseries}
   {}{0pt}{\MakeUppercase}
-
 \titlespacing*{\section}
   {0pt}{16pt}{6pt}
 
 \begin{document}
+
+\noindent\hfill
+{\footnotesize\bfseries CSCI 441 Neural Networks, Research Report}
+\par
+
+\begingroup
+    \centering
+    {\Large\bfseries
+    Investigating the Effects of Training Duration\\
+    and Convolutional Depth on CIFAR-100 Classification\par}
+
+    \vspace{0.5em}
+
+    {\small\bfseries Joshua Olaoye\par}
+\endgroup
+
+\section*{1. Introduction}
+
+While designing a traffic-sign classification study using the German Traffic Sign Recognition Benchmark (GTSRB) \cite{stallkamp2011gtsrb}, I ran pilot experiments to choose a baseline number of training epochs and convolutional layers. Increasing either one improved validation accuracy compared with my starting configuration. I wanted to investigate whether the same changes would improve classification accuracy on a different dataset.
+
+I chose image classification for this research and built a model based on Springenberg et al.'s All-CNN-C architecture \cite{springenberg2015allcnn}, testing two changes: longer training and more convolutional layers.
+
+In this study, I investigate how extending the training schedule or doubling convolutional depth affects Top-1 classification accuracy on CIFAR-100 \cite{krizhevsky2009cifar}, and compare the computational costs.
+
+\section*{2. Dataset and Method}
+
+CIFAR-100 \cite{krizhevsky2009cifar} contains 60,000 color images, each 32 \(\times\) 32 pixels, across 100 classes. Each class has 500 training images and 100 test images. I used all 50,000 official training images to fit the models and reserved the 10,000 test images for evaluation after training.
+\\
+\textbf{Dataset:} \url{https://cave.cs.toronto.edu/kriz/cifar.html}
+
+Images were scaled to [0, 1], then processed with global contrast normalization and ZCA whitening. I fitted the whitening transformation on the training images and applied it unchanged to the test images.
+
+My baseline follows All-CNN-C's nine-layer convolutional architecture, using strided convolutions for downsampling and global averaging for classification. E1 uses that architecture but doubles the training schedule, including later learning-rate reductions. E2 adds nine non-strided 3 \(\times\) 3 convolutional layers without residual connections: three 96-channel layers before the first downsampling stage, three 192-channel layers before the second, and three 192-channel layers before the classification head.
+
+\input{tables/experiment-configurations}
+
+I implemented the models in TensorFlow/Keras and trained them from scratch using SGD with momentum 0.9, an initial learning rate of 0.05, batch size 256, He initialization, dropout, L2 regularization, and categorical cross-entropy on one-hot labels. Learning-rate reductions used a factor of 0.1. The random seed was 42 throughout. I evaluated each model's final checkpoint using Top-1 test accuracy. The implementation, experiment configurations, and evaluation scripts are available at \url{https://github.com/joolaoye/cifar100}.
+
+\clearpage
+\noindent
+\begin{minipage}{\linewidth}
+\centering
+\captionsetup{type=figure}
+\includegraphics[width=\linewidth]{figures/training-comparison.png}
+\caption{Training accuracy, loss, learning-rate schedules, and cumulative training time for E0, E1, and E2 (seed 42).}
+\label{fig:training-comparison}
+\end{minipage}
+
+\section*{3. Results}
+
+E0 correctly classified 6,536 of the 10,000 unseen test images (65.36\%). E1 classified 6,599 correctly (65.99\%), gaining 0.63 percentage points. E2 classified only 100 images correctly (1.00\%). All experiments completed their planned schedules.
+
+\input{tables/experiment-results}
+
+E0 and E1 had matching training-accuracy curves until their learning-rate schedules diverged after epoch 200. E1 ended with higher training accuracy, but only a small test-accuracy gain. E2's training accuracy settled near 1.00\%, and its loss stayed near 4.605, approximately the cross-entropy of uniform predictions over 100 classes. On the test set, it predicted class index 0 for every image at roughly 0.01 confidence.
+
+\section*{4. Discussion}
+
+Extending the training schedule improved test accuracy by 0.63 percentage points, but E1 took about seven more hours than the baseline. It also delayed the learning-rate reductions, so I cannot attribute the improvement to additional epochs alone. Doubling the convolutional depth had a different outcome: E2's training accuracy remained at approximately 1\%, indicating that the model failed to learn meaningful distinctions between the 100 classes. After training, I found that E2's final classification layer produced zeros on the training images I inspected, and its learned weights were nearly zero. However, I cannot determine what caused this failure because I did not record gradients during training.
+
+E1 used the same model architecture as E0 but trained for twice as many epochs, taking 12.81 hours instead of 5.78 hours. E2 had more layers and required about three times as much computation per image, taking 15.50 hours to train despite running for only 350 epochs. These times exclude data preparation, startup, and evaluation.
+
+\section*{5. Limitations}
+
+I trained each model only once, so I cannot tell whether E1 would achieve the same improvement if I repeated the experiment. Without a validation split, I cannot assess whether earlier checkpoints would have performed better. The experiments also used different training-compute budgets, and the depth change increased parameter count as well as convolutional layers. My settings differ from the original All-CNN-C training protocol, so its published 66.29\% CIFAR-100 accuracy \cite{springenberg2015allcnn} is a reference, not a controlled comparison.
+
+\section*{6. Conclusion}
+
+Extending the training schedule improved test accuracy from 65.36\% to 65.99\%, but required more than twice the training time. Doubling the convolutional depth produced a model that did not learn under the tested settings. Training longer improved accuracy slightly, but I cannot say whether adding more layers generally makes a model perform worse. I also cannot tell whether I would get the same improvement from longer training if I repeated the experiment. Repeating the experiments and logging how the model learns during training would help me understand these results better.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
 
 \end{document}
