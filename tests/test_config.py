@@ -280,7 +280,6 @@ def test_sources_do_not_import_tensorflow_at_module_scope():
     import sys
 
     import cifar100_study
-    import cifar100_study.cli
     import cifar100_study.config
     import cifar100_study.contracts
 
@@ -302,7 +301,7 @@ def test_sources_do_not_import_tensorflow_at_module_scope():
         [
             sys.executable,
             "-c",
-            "import cifar100_study, cifar100_study.cli, cifar100_study.config, "
+            "import cifar100_study, cifar100_study.config, "
             "cifar100_study.contracts, cifar100_study.data, cifar100_study.allcnn, "
             "cifar100_study.runs, cifar100_study.training_callbacks, "
             "cifar100_study.trainer, cifar100_study.evaluation, "

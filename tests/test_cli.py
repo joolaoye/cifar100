@@ -91,31 +91,6 @@ def test_report_help_describes_three_runs_and_does_not_import_tensorflow():
     assert "tensorflow" not in (refused.stdout + refused.stderr).lower()
 
 
-def test_module_help_lists_the_scripts():
-    result = subprocess.run(
-        [sys.executable, "-m", "cifar100_study", "--help"],
-        cwd=ROOT,
-        check=False,
-        capture_output=True,
-        text=True,
-    )
-    assert result.returncode == 0
-    assert "scripts/train.py" in result.stdout
-    assert "does not load CIFAR-100" in result.stdout
-
-
-def test_module_version():
-    result = subprocess.run(
-        [sys.executable, "-m", "cifar100_study", "--version"],
-        cwd=ROOT,
-        check=False,
-        capture_output=True,
-        text=True,
-    )
-    assert result.returncode == 0
-    assert "0.0.0" in result.stdout
-
-
 def test_prepare_help_describes_the_cache_and_does_not_import_keras():
     result = subprocess.run(
         [sys.executable, "scripts/prepare.py", "--help"],

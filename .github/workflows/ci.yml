@@ -32,7 +32,6 @@ jobs:
 
       - name: Entrypoint help
         run: |
-          uv run python -m cifar100_study --help
           uv run python scripts/prepare.py --help
           uv run python scripts/train.py --help
           uv run python scripts/evaluate.py --help

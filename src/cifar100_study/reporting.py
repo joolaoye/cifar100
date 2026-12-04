@@ -134,7 +134,6 @@ def write_report(run_dirs: list[Path], output_dir: Path, *, allow_synthetic: boo
     destination.mkdir(parents=True, exist_ok=True)
     _write_csv(destination / "comparison.csv", rows)
     _write_markdown(destination / "comparison.md", rows)
-    _write_latex(destination / "comparison.tex", rows)
     curves = [write_training_curves(Path(run_dir), destination) for run_dir in run_dirs]
     return {"rows": rows, "curves": curves, "output_dir": str(destination)}
 
@@ -269,39 +268,6 @@ def _markdown_row(row: dict) -> str:
         row["device"],
     ]
     return "| " + " | ".join(values) + " |\n"
-
-
-def _write_latex(path: Path, rows: list[dict]) -> None:
-    lines = [
-        "% Comparison fragment. Convolution MACs are multiply-accumulates per image, not FLOPs.",
-        "% Completed-epoch time is seconds of recorded epoch durations, not wall-clock time.",
-        "\\begin{tabular}{lrrrrrrll}",
-        "\\hline",
-        "Experiment & Layers & Epochs & Top-1 & Diff.\\ vs E0 (pp) & Parameters & MACs/image & Time (s) & Device \\\\",
-        "\\hline",
-    ]
-    for row in rows:
-        cells = [
-            row["experiment"],
-            str(row["convolutional_layers"]),
-            str(row["epochs"]),
-            format(row["top1_accuracy"], ".6f"),
-            format(row["accuracy_difference_vs_e0_percentage_points"], ".6f"),
-            str(row["trainable_parameters"]),
-            str(row["macs_per_image"]),
-            format(row["epoch_seconds_total"], ".6f"),
-            _latex_escape(row["device"]),
-        ]
-        lines.append(" & ".join(cells) + " \\\\")
-    lines.extend(["\\hline", "\\end{tabular}", ""])
-    path.write_text("\n".join(lines), encoding="utf-8")
-
-
-def _latex_escape(value: str) -> str:
-    escaped = value
-    for character in ("\\", "&", "%", "$", "#", "_", "{", "}"):
-        escaped = escaped.replace(character, "\\" + character)
-    return escaped
 
 
 def _plot_series(path: Path, epochs: list[int], values: list[float], *, ylabel: str, title: str) -> None:

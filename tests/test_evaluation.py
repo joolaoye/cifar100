@@ -243,10 +243,8 @@ def test_comparison_differences_and_time_totals(tmp_path, monkeypatch):
     written = write_report(list(runs.values()), tmp_path / "report", allow_synthetic=True)
     assert (tmp_path / "report" / "comparison.csv").is_file()
     assert (tmp_path / "report" / "comparison.md").is_file()
-    assert (tmp_path / "report" / "comparison.tex").is_file()
     assert "multiply-accumulates" in (tmp_path / "report" / "comparison.md").read_text(encoding="utf-8")
     assert "not training FLOPs" in (tmp_path / "report" / "comparison.md").read_text(encoding="utf-8")
-    assert "\\begin{tabular}" in (tmp_path / "report" / "comparison.tex").read_text(encoding="utf-8")
     for experiment in ("e0", "e1", "e2"):
         assert (tmp_path / "report" / f"{experiment}-training-loss.png").stat().st_size > 0
         assert (tmp_path / "report" / f"{experiment}-training-accuracy.png").stat().st_size > 0
