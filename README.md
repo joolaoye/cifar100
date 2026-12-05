@@ -2,7 +2,7 @@
 
 This project explores whether increasing the depth of All-CNN-C or extending its training schedule improves top-1 accuracy on CIFAR-100. It also compares the training cost of both changes against the baseline.
 
-[Research report (PDF)](reports/main.pdf) · [Training curves](reports/figures/training-comparison.png) · [Saved results and models](results/)
+[Research report](reports/main.pdf) · [Training curves](reports/figures/training-comparison.png) · [Saved results and models](results/)
 
 ## Results and models
 
@@ -30,6 +30,6 @@ Training starts from scratch and prints the new run path when it finishes. To sc
 uv run python scripts/evaluate.py --run 'runs/<run-id>' --confirm-final-test
 ```
 
-Use `scripts/report.py --runs` with the three complete local run directories to generate CSV and Markdown comparisons and training curves. Each directory needs its saved evaluation. Use `--help` on any script for options.
+Use `scripts/report.py` with the original completed runs under `runs/`. The published `results/` directories contain the saved models and metrics for inspection. Pass all three run paths to `--runs` to generate CSV and Markdown comparisons and training curves. Use `--help` on any script for options.
 
 Build the paper with `latexmk -cd -pdf reports/main.tex` (TeX Live). Run the unit tests with `uv run pytest`.

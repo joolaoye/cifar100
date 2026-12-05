@@ -21,7 +21,7 @@ htmlcov/
 /logs/
 /outputs/
 /tmp/
-# Local E2 debugging evidence; coordinated findings live in Notion.
+# Local E2 investigation files
 /results/e2/investigate.py
 /results/e2/investigation.json
 /results/e2/investigation.txt

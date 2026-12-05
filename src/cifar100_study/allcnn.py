@@ -31,9 +31,8 @@ Initialization
 ``build_allcnn`` seeds Python, NumPy, and Keras once from the experiment
 seed, then creates an unseeded He-normal initializer for each convolution.
 A per-layer copy of the same fixed seed would give same-shaped layers
-identical initial kernels. M0.3 can call this builder after its own
-process-level seeding; this function resets the seed from the config so
-construction is reproducible on its own.
+identical initial kernels. The builder resets the seed from the config so
+model construction is reproducible on its own.
 
 MACs
 ----
