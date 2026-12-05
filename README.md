@@ -2,7 +2,7 @@
 
 This project explores whether increasing the depth of All-CNN-C or extending its training schedule improves top-1 accuracy on CIFAR-100. It also compares the training cost of both changes against the baseline.
 
-[Research report](reports/main.tex) · [Training curves](reports/figures/training-comparison.png) · [Saved results and models](results/)
+[Research report (PDF)](reports/main.pdf) · [Training curves](reports/figures/training-comparison.png) · [Saved results and models](results/)
 
 ## Results and models
 
